@@ -3,6 +3,7 @@
 <html>
 <head>
     <title>Create Scenes: Part 2/4</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <link rel="stylesheet" href="<c:url value='/style/main.css'/>" />
 </head>
 <body class="host">
@@ -32,16 +33,16 @@
                 <p>No scenes added yet.</p>
             </c:when>
             <c:otherwise>
-                <table class="table">
+                <div class="admin-table-wrap"><table class="table">
                     <thead><tr><th>#</th><th>Title</th><th>Description</th><th>Order</th><th></th></tr></thead>
                     <tbody>
                     <c:forEach var="s" items="${draft.scenes}" varStatus="st">
                         <tr>
-                            <td>${st.index + 1}</td>
-                            <td>${s.title}</td>
-                            <td>${s.description}</td>
-                            <td>${s.displayOrder}</td>
-                            <td>
+                            <td data-label="#">${st.index + 1}</td>
+                            <td data-label="Title">${s.title}</td>
+                            <td data-label="Description">${s.description}</td>
+                            <td data-label="Order">${s.displayOrder}</td>
+                            <td data-label="">
                                 <form method="post" action="<c:url value='/Host/hostCreateScenes'/>" style="display:inline;">
                                     <input type="hidden" name="action" value="delete"/>
                                     <input type="hidden" name="index" value="${st.index}"/>
@@ -52,6 +53,7 @@
                     </c:forEach>
                     </tbody>
                 </table>
+                </div>
             </c:otherwise>
         </c:choose>
 

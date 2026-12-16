@@ -91,6 +91,7 @@ public class HostEditFinishedStoryServlet extends HttpServlet {
         draft.setTitle(req.getParameter("title"));
         draft.setDescription(req.getParameter("description"));
         draft.setSetting(req.getParameter("setting"));
+        draft.setWeatherLocation(req.getParameter("weatherLocation"));
 
         // --- Characters ---
         String[] names = req.getParameterValues("characterName");
@@ -174,6 +175,7 @@ public class HostEditFinishedStoryServlet extends HttpServlet {
                 entity.setTitle(draft.getTitle());
                 entity.setDescription(draft.getDescription());
                 entity.setSetting(draft.getSetting());
+                entity.setWeatherLocation(draft.getWeatherLocation());
 
                 // ----- Characters -----
                 entity.getCharacters().clear();

@@ -1,22 +1,21 @@
 package web;
 
-import entity.Story;
-import persistence.GenericDao;
+import entity.Game;
+import persistence.GameDao;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 import java.io.IOException;
-import java.util.UUID;
 
 @WebServlet("/Players/storyLookup")
 public class StoryLookupServlet extends HttpServlet {
 
-    private GenericDao<Story> storyDao;
+    private GameDao gameDao;
 
     @Override
     public void init() throws ServletException {
-        storyDao = new GenericDao<>(Story.class);
+        gameDao = new GameDao();
     }
 
     @Override
@@ -29,34 +28,25 @@ public class StoryLookupServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        String storyIdStr = req.getParameter("storyId");
-        if (storyIdStr == null || storyIdStr.isBlank()) {
-            req.setAttribute("error", "Please enter a story ID.");
+        String joinCode = req.getParameter("gameCode");
+        if (joinCode == null || joinCode.isBlank()) {
+            req.setAttribute("error", "Please enter a game code.");
             req.getRequestDispatcher("/jsp/Players/storyLookup.jsp").forward(req, resp);
             return;
         }
 
-        int storyId;
-        try {
-            storyId = Integer.parseInt(storyIdStr.trim());
-        } catch (NumberFormatException e) {
-            req.setAttribute("error", "Story ID must be a number.");
-            req.getRequestDispatcher("/jsp/Players/storyLookup.jsp").forward(req, resp);
-            return;
-        }
-
-        Story story = storyDao.getById(storyId);
-        if (story == null) {
-            req.setAttribute("error", "No story found for that ID.");
+        Game game = gameDao.findByJoinCode(joinCode);
+        if (game == null) {
+            req.setAttribute("error", "No game found for that code.");
             req.getRequestDispatcher("/jsp/Players/storyLookup.jsp").forward(req, resp);
             return;
         }
 
         HttpSession session = req.getSession(true);
-        session.setAttribute("currentStoryId", story.getId());
-        session.setAttribute("gameSessionId", UUID.randomUUID().toString());
+        session.setAttribute("currentGameId", game.getId());
+        session.setAttribute("currentStoryId", game.getStory().getId());
+        session.removeAttribute("currentGamePlayerId");
 
-        // Redirect to a servlet (recommended), not directly to a JSP:
-        resp.sendRedirect(req.getContextPath() + "/Players/playersDashboard");
+        resp.sendRedirect(req.getContextPath() + "/Players/selectCharacter");
     }
 }

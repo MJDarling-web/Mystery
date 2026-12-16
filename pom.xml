@@ -115,6 +115,26 @@
       <version>5.10.0</version>
       <scope>test</scope>
     </dependency>
+
+      <!-- JSON (Gson) -->
+      <dependency>
+        <groupId>com.google.code.gson</groupId>
+        <artifactId>gson</artifactId>
+        <version>2.11.0</version>
+      </dependency>
+
+      <!-- Locally generated QR codes for clue sharing -->
+      <dependency>
+        <groupId>com.google.zxing</groupId>
+        <artifactId>core</artifactId>
+        <version>3.5.3</version>
+      </dependency>
+      <dependency>
+        <groupId>com.google.zxing</groupId>
+        <artifactId>javase</artifactId>
+        <version>3.5.3</version>
+      </dependency>
+
   </dependencies>
 
   <build>

@@ -6,7 +6,6 @@ import org.hibernate.boot.MetadataSources;
 import org.hibernate.boot.registry.StandardServiceRegistry;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
 
-
 /**
  * This file provides a SessionFactory for use with DAOs using Hibernate
  *
@@ -24,7 +23,11 @@ public class SessionFactoryProvider {
     public static void createSessionFactory() {
 
         // Create registry
-        registry = new StandardServiceRegistryBuilder().configure().build();
+        StandardServiceRegistryBuilder builder = new StandardServiceRegistryBuilder().configure();
+        applyDatabaseEnvironment(builder, "hibernate.connection.url", "MYSTERY_DB_URL");
+        applyDatabaseEnvironment(builder, "hibernate.connection.username", "MYSTERY_DB_USERNAME");
+        applyDatabaseEnvironment(builder, "hibernate.connection.password", "MYSTERY_DB_PASSWORD");
+        registry = builder.build();
 
         // Create MetadataSources
         MetadataSources sources = new MetadataSources(registry);
@@ -56,6 +59,18 @@ public class SessionFactoryProvider {
         if (registry != null) {
             StandardServiceRegistryBuilder.destroy(registry);
             registry = null;
+        }
+    }
+
+    private static void applyDatabaseEnvironment(StandardServiceRegistryBuilder builder,
+                                                 String hibernateProperty,
+                                                 String environmentVariable) {
+        String value = System.getenv(environmentVariable);
+        if (value == null || value.isBlank()) {
+            value = System.getProperty(environmentVariable);
+        }
+        if (value != null && !value.isBlank()) {
+            builder.applySetting(hibernateProperty, value);
         }
     }
 

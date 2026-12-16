@@ -11,6 +11,7 @@
 <html>
 <head>
     <title>Found Clue</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <link rel="stylesheet" href="<c:url value='/style/main.css'/>" type="text/css" />
 
 </head>
@@ -19,6 +20,9 @@
 
 <main class="main-other">
 <h1>Oh shoot, you found a clue?</h1>
+    <c:if test="${not empty error}">
+        <p class="error"><c:out value="${error}"/></p>
+    </c:if>
     <form method="post" action="<c:url value='/Players/playersSubmitFoundClue'/>">
         <input type="tel" name="clueCode" placeholder="Enter clue ID" required/>
         <button type="submit">Share CLUE!</button>

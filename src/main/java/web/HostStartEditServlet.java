@@ -72,6 +72,7 @@ public class HostStartEditServlet extends HttpServlet {
         d.setTitle(s.getTitle());
         d.setDescription(s.getDescription());
         d.setSetting(s.getSetting());
+        d.setWeatherLocation(s.getWeatherLocation());
 
         // Characters
         for (Character c : s.getCharacters()) {

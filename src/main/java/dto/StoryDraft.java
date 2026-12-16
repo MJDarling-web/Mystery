@@ -8,6 +8,7 @@ public class StoryDraft implements Serializable {
     private String title;
     private String description;
     private String setting;
+    private String weatherLocation;
 
     private List<ScenesDraft> scenes = new ArrayList<>();
     private List<ClueDraft> clues = new ArrayList<>();
@@ -26,6 +27,8 @@ public class StoryDraft implements Serializable {
 
     public String getSetting() { return setting; }
     public void setSetting(String setting) { this.setting = setting; }
+    public String getWeatherLocation() { return weatherLocation; }
+    public void setWeatherLocation(String weatherLocation) { this.weatherLocation = weatherLocation; }
 
     public List<ScenesDraft> getScenes() { return scenes; }
     public void setScenes(List<ScenesDraft> scenes) { this.scenes = scenes == null ? new ArrayList<>() : scenes; }

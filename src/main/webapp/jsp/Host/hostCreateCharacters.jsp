@@ -3,6 +3,7 @@
 <html>
 <head>
     <title>Create Characters: Part 4/4</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <link rel="stylesheet" href="<c:url value='/style/main.css'/>" />
 </head>
 <body class="host">
@@ -39,6 +40,14 @@
             <label for="imageUrl">Profile pic (URL)</label>
             <input id="imageUrl" name="imageUrl" type="url" placeholder="https://example.com/photo.jpg"/>
 
+            <!-- New: allow upload / camera -->
+            <label for="imageFile">Upload character pic</label>
+            <input id="imageFile"
+                   name="imageFile"
+                   type="file"
+                   accept="image/*"
+                   capture="environment" />
+
             <button class="btn-primary" type="submit">Add Character</button>
         </form>
 
@@ -48,17 +57,17 @@
                 <p>No characters added yet.</p>
             </c:when>
             <c:otherwise>
-                <table class="table">
+                <div class="admin-table-wrap"><table class="table">
                     <thead><tr><th>#</th><th>Name</th><th>Role</th><th>Guilty</th><th>Murdered</th><th></th></tr></thead>
                     <tbody>
                     <c:forEach var="ch" items="${draft.characters}" varStatus="st">
                         <tr>
-                            <td>${st.index + 1}</td>
-                            <td>${ch.name}</td>
-                            <td>${ch.role}</td>
-                            <td><c:out value='${ch.guilty ? "Yes" : "No"}'/></td>
-                            <td><c:out value='${ch.murdered ? "Yes" : "No"}'/></td>
-                            <td>
+                            <td data-label="#">${st.index + 1}</td>
+                            <td data-label="Name">${ch.name}</td>
+                            <td data-label="Role">${ch.role}</td>
+                            <td data-label="Guilty"><c:out value='${ch.guilty ? "Yes" : "No"}'/></td>
+                            <td data-label="Murdered"><c:out value='${ch.murdered ? "Yes" : "No"}'/></td>
+                            <td data-label="">
                                 <form method="post" action="<c:url value='/Host/hostCreateCharacters'/>" style="display:inline;">
                                     <input type="hidden" name="action" value="remove"/>
                                     <input type="hidden" name="index" value="${st.index}"/>
@@ -69,6 +78,7 @@
                     </c:forEach>
                     </tbody>
                 </table>
+                </div>
             </c:otherwise>
         </c:choose>
 

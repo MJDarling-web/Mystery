@@ -15,5 +15,8 @@
         <mapping class="entity.Clue"/>
         <mapping class="entity.Story"/>
         <mapping class="entity.Scene"/>
+        <mapping class="entity.Game"/>
+        <mapping class="entity.GameClue"/>
+        <mapping class="entity.GamePlayer"/>
     </session-factory>
 </hibernate-configuration>

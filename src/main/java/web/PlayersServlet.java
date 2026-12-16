@@ -22,7 +22,7 @@ public class PlayersServlet extends HttpServlet {
         // ✅ same key used by StoryLookupServlet
         Integer storyId = (Integer) req.getSession().getAttribute("currentStoryId");
         if (storyId == null) {
-            resp.sendRedirect(req.getContextPath() + "/storyLookup");
+            resp.sendRedirect(req.getContextPath() + "/Players/storyLookup");
             return;
         }
 
@@ -44,7 +44,7 @@ public class PlayersServlet extends HttpServlet {
          */
         if (story == null) {
             req.getSession().removeAttribute("currentStoryId");
-            resp.sendRedirect(req.getContextPath() + "/storyLookup");
+            resp.sendRedirect(req.getContextPath() + "/Players/storyLookup");
             return;
         }
         req.setAttribute("currentStoryID", storyId);

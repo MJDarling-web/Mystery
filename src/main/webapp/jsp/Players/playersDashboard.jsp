@@ -20,7 +20,7 @@
 
     <!-- Hero title like the mock -->
     <h1 class="player-hero">Welcome to <span><c:out value="${story.title}"/></span></h1>
-    <h1>A live action $murder mystery game</h1>
+    <h1>A Live Roll-Playing Murder Mystery Game</h1>
 
     <!-- STORY DETAILS -->
     <section class="player-section">
@@ -30,49 +30,58 @@
 
         <div class="story-details">
             <p><strong>Game:</strong> <c:out value="${story.title}"/></p>
+            <p><strong>Game code:</strong> <c:out value="${gameCode}"/></p>
+            <p><strong>Your character:</strong> <c:out value="${playerCharacter.name}"/></p>
             <p><strong>Details:</strong> <c:out value="${story.description}"/></p>
             <p><strong>Setting:</strong> <c:out value="${story.setting}"/></p>
         </div>
+        <p class="center mt-3">
+            <a class="btn btn-success" href="<c:url value='/Players/myCharacter'/>">My character &amp; personal notes</a>
+            <a class="btn" href="<c:url value='/Players/selectCharacter'/>">Change character</a>
+        </p>
     </section>
 
-    <!-- SCENES -->
     <section class="player-section">
-        <h2 class="section-title">Scenes</h2>
-
+        <h2 class="section-title">Opening atmosphere</h2>
         <c:choose>
-            <c:when test="${not empty unlockedScenes}">
-                <ul class="cards-list">
-                    <c:forEach var="scene" items="${unlockedScenes}" varStatus="s">
-                        <li class="card">
-                            <h3 class="card-title">
-                                Scene ${s.index + 1}:
-                                <c:out value="${scene.title}"/>
-                            </h3>
-
-                            <c:if test="${not empty scene.description}">
-                                <p class="muted">
-                                    <strong>Details:</strong>
-                                    <c:out value="${scene.description}"/>
-                                </p>
-                            </c:if>
-                        </li>
-                    </c:forEach>
-                </ul>
+            <c:when test="${not empty weatherDialogue}">
+                <p><c:out value="${weatherDialogue}"/></p>
             </c:when>
             <c:otherwise>
-                <p class="muted">No scenes yet.</p>
+                <p class="muted">No weather introduction is available for this game.</p>
             </c:otherwise>
         </c:choose>
+        <p class="muted">Current weather data provided by Open-Meteo.</p>
     </section>
+
+    <section class="player-section" aria-live="polite">
+        <h2 class="section-title">Current scene</h2>
+        <div class="story-details" id="active-scene">
+            <c:choose>
+                <c:when test="${not empty activeScene}">
+                    <h3 id="active-scene-title"><c:out value="${activeScene.title}"/></h3>
+                    <p id="active-scene-description"><c:out value="${activeScene.description}"/></p>
+                </c:when>
+                <c:otherwise>
+                    <h3 id="active-scene-title">The host has not selected a scene yet.</h3>
+                    <p id="active-scene-description"></p>
+                </c:otherwise>
+            </c:choose>
+        </div>
+        <p id="scene-update-status" class="muted" role="status" aria-live="polite"></p>
+    </section>
+
+
 
 
     <!-- CLUES -->
     <section class="player-section">
         <h2 class="section-title">CLUES</h2>
         <p>Submit a found clue below</p>
-        <c:choose>
-            <c:when test="${not empty foundClues}">
-                <ul class="cards-list">
+        <div id="revealed-clues">
+            <c:choose>
+                <c:when test="${not empty foundClues}">
+                    <ul class="cards-list">
                     <c:forEach var="clue" items="${foundClues}" varStatus="cstat">
                         <li class="card">
                             <h3 class="card-title"> CLUE ${cstat.index + 1}: <c:out value="${clue.title}"/></h3>
@@ -80,14 +89,14 @@
                             <p class="muted"><strong>Description:</strong> <c:out value="${clue.description}"/></p>
                         </li>
                     </c:forEach>
-                </ul>
-
-            </c:when>
-            <c:otherwise>
-                <p class="muted">No clues yet.</p>
-            </c:otherwise>
-        </c:choose>
-            <p>Clues left to find: ${remainingClues}</p>
+                    </ul>
+                </c:when>
+                <c:otherwise>
+                    <p class="muted">No clues yet.</p>
+                </c:otherwise>
+            </c:choose>
+        </div>
+        <p>Clues left to find: <span id="remaining-clues"><c:out value="${remainingClues}"/></span></p>
         <div class="center mt-3">
             <a class="btn btn-success" href="<c:url value='/Players/playersSubmitFoundClue'/>">Add Clue</a>
         </div>
@@ -107,7 +116,7 @@
                             <!-- Avatar: prefer provided initials; otherwise show a placeholder -->
                             <!-- needs characters initials in the bubble or picture, needs pronouns -->
                             <div class="char-body">
-                                <p><strong>NAME: </strong> <c:out value="${ch.name}"/></p>
+                                <p><strong>NAME: </strong> <a href="<c:url value='/Players/characters'><c:param name='id' value='${ch.id}'/></c:url>"><c:out value="${ch.name}"/></a></p>
                                 <!--Profile Picture-->
                                 <div class="char-avatar">
                                     <img src="<c:out value='${ch.pictureUrl}'/>" alt="${fn:substring(ch.name, 0, 1)}'s profile picture">
@@ -139,6 +148,81 @@
 
 </main>
 
+<script>
+    (function () {
+        const title = document.getElementById("active-scene-title");
+        const description = document.getElementById("active-scene-description");
+        const status = document.getElementById("scene-update-status");
+        const revealedClues = document.getElementById("revealed-clues");
+        const remainingClues = document.getElementById("remaining-clues");
+        const sceneCards = document.querySelectorAll(".scene-card");
+        let refreshing = false;
+
+        function textElement(tagName, text, className) {
+            const element = document.createElement(tagName);
+            element.textContent = text || "";
+            if (className) element.className = className;
+            return element;
+        }
+
+        function renderClues(clues) {
+            revealedClues.replaceChildren();
+            if (clues.length === 0) {
+                revealedClues.appendChild(textElement("p", "No clues yet.", "muted"));
+                return;
+            }
+
+            const list = textElement("ul", "", "cards-list");
+            clues.forEach(function (clue, index) {
+                const card = textElement("li", "", "card");
+                card.appendChild(textElement("h3", "CLUE " + (index + 1) + ": " + clue.title, "card-title"));
+                card.appendChild(textElement("p", "Location: " + (clue.locationFound || ""), "muted"));
+                card.appendChild(textElement("p", "Description: " + (clue.description || ""), "muted"));
+                list.appendChild(card);
+            });
+            revealedClues.appendChild(list);
+        }
+
+        async function refreshActiveScene() {
+            if (refreshing) return;
+            refreshing = true;
+            try {
+                const response = await fetch("<c:url value='/Players/currentGameState'/>", {
+                    cache: "no-store",
+                    credentials: "same-origin"
+                });
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        window.location.assign("<c:url value='/Players/storyLookup'/>");
+                        return;
+                    }
+                    status.textContent = "Live scene update failed (HTTP " + response.status
+                        + "). Refresh this page or rejoin with the game code.";
+                    return;
+                }
+                const gameState = await response.json();
+                const activeScene = gameState.activeScene;
+                title.textContent = activeScene ? activeScene.title : "The host has not selected a scene yet.";
+                description.textContent = activeScene ? activeScene.description : "";
+                sceneCards.forEach(function (card) {
+                    card.classList.toggle("active-scene",
+                        activeScene !== null && Number(card.dataset.sceneId) === activeScene.id);
+                });
+                renderClues(gameState.foundClues);
+                remainingClues.textContent = gameState.remainingClues;
+                status.textContent = "Live scene updates are connected.";
+            } catch (error) {
+                console.error("Unable to refresh the current scene", error);
+                status.textContent = "Unable to check for scene updates. Check your connection.";
+            } finally {
+                refreshing = false;
+            }
+        }
+
+        refreshActiveScene();
+        window.setInterval(refreshActiveScene, 5000);
+    }());
+</script>
 
 <%@include file="/jsp/playerFooter.jsp" %>
 </body>

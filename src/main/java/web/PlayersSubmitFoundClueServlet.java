@@ -1,5 +1,7 @@
 package web;
 
+import persistence.GameDao;
+
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
@@ -7,51 +9,58 @@ import java.io.IOException;
 
 @WebServlet(urlPatterns = {"/Players/playersSubmitFoundClue"})
 public class PlayersSubmitFoundClueServlet extends HttpServlet {
+    private final GameDao gameDao = new GameDao();
 
-    //Get request to show form to enter clue pin
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-    // checks that storyId is still in session otherwise
-        Integer storyId = (Integer) req.getSession().getAttribute("currentStoryId");
-        if (storyId == null) {
-            resp.sendRedirect(req.getContextPath() + "/storyLookup");
+        Integer gameId = currentGameId(req);
+        if (gameId == null) {
+            resp.sendRedirect(req.getContextPath() + "/Players/storyLookup");
             return;
         }
         req.getRequestDispatcher("/jsp/Players/playersSubmitFoundClue.jsp").forward(req, resp);
     }
 
-    //Post submission of clue pin
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-
-        Integer storyId = (Integer) req.getSession().getAttribute("currentStoryId");
-        //TODO should this be refactored if its in here more than once?
-        if (storyId == null) {
-            resp.sendRedirect(req.getContextPath() + "storyLookup");
+        Integer gameId = currentGameId(req);
+        if (gameId == null) {
+            resp.sendRedirect(req.getContextPath() + "/Players/storyLookup");
             return;
         }
 
-        //checks if clue exists
         String clueCode = req.getParameter("clueCode");
         if (clueCode == null || clueCode.isBlank()) {
-            req.setAttribute("error", "Sorry that clue can't be found");
-            req.getRequestDispatcher("/jsp/Players/playersSubmitFoundClue.jsp").forward(req, resp);
+            showInvalidClue(req, resp);
             return;
         }
 
-        // TODO: validate/persist the found clue for this story (and player if track)
-        int clueId = Integer.parseInt(req.getParameter("clueCode"));
-        var clueDao = new persistence.GenericDao<>(entity.Clue.class);
-        entity.Clue clue = clueDao.getById(clueId);
-
-        if (clue != null && clue.getStory().getId() == storyId) {
-            clue.setFound(true);
-            clueDao.update(clue);
+        int clueId;
+        try {
+            clueId = Integer.parseInt(clueCode.trim());
+        } catch (NumberFormatException e) {
+            showInvalidClue(req, resp);
+            return;
         }
-        // After success, redirects back to dashboard
+
+        if (!gameDao.revealClue(gameId, clueId)) {
+            showInvalidClue(req, resp);
+            return;
+        }
+
         resp.sendRedirect(req.getContextPath() + "/Players/playersDashboard");
     }
-}
 
+    private static Integer currentGameId(HttpServletRequest req) {
+        HttpSession session = req.getSession(false);
+        return session == null ? null : (Integer) session.getAttribute("currentGameId");
+    }
+
+    private void showInvalidClue(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+        req.setAttribute("error", "Sorry, that clue can't be found for this game.");
+        req.getRequestDispatcher("/jsp/Players/playersSubmitFoundClue.jsp").forward(req, resp);
+    }
+}

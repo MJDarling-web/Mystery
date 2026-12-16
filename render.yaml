@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: mystery-app
+    runtime: docker
+    plan: free
+    region: ohio
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: MYSTERY_DB_URL
+        sync: false
+      - key: MYSTERY_DB_USERNAME
+        sync: false
+      - key: MYSTERY_DB_PASSWORD
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_ADMIN_USER_IDS
+        sync: false

@@ -21,7 +21,7 @@ public class PlayersSubmitFinalGuessServlet extends HttpServlet {
 
         Integer storyId = (Integer) req.getSession().getAttribute("currentStoryId");
         if (storyId == null) {
-            resp.sendRedirect(req.getContextPath() + "/storyLookup");
+            resp.sendRedirect(req.getContextPath() + "/Players/storyLookup");
             return;
         }
 
@@ -47,7 +47,7 @@ public class PlayersSubmitFinalGuessServlet extends HttpServlet {
 
         Integer storyId = (Integer) req.getSession().getAttribute("currentStoryId");
         if (storyId == null) {
-            resp.sendRedirect(req.getContextPath() + "/storyLookup");
+            resp.sendRedirect(req.getContextPath() + "/Players/storyLookup");
             return;
         }
 

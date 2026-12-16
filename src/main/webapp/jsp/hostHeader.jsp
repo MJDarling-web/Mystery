@@ -7,8 +7,16 @@
 --%>
 <header class="host-header">
   <div class="left">
-    <a href="<c:url value='/'/>" class="btn">Home</a>
-    <a href="<c:url value='/Host/adminDashboard'/>" class="btn">Admin Dashboard</a>
+    <form method="get" action="<c:url value='/'/>">
+      <button type="submit" class="btn">Home</button>
+    </form>
+    <form method="get" action="<c:url value='/Host/adminDashboard'/>">
+      <button type="submit" class="btn">Admin Dashboard</button>
+    </form>
+    <form method="post" action="<c:url value='/auth/logout'/>">
+      <input type="hidden" name="csrfToken" value="<c:out value='${sessionScope.csrfToken}'/>" />
+      <button type="submit" class="btn">Sign Out</button>
+    </form>
   </div>
-  <h2>Welcome: ${user.userName}</h2>
+
 </header>

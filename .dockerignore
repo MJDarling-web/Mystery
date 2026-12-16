@@ -1,0 +1,8 @@
+.git
+.idea
+target
+logs
+.env
+**/.env
+src/main/resources/hibernate.properties
+src/main/resources/database.properties

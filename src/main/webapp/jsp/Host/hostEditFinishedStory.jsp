@@ -11,6 +11,7 @@
 <html>
 <head>
     <title>Finished Story - Review</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <link rel="stylesheet" href="<c:url value='/style/main.css'/>" />
 </head>
 <body class="host">
@@ -36,6 +37,11 @@
                 <br/>
                 <label><strong>Setting:</strong>
                     <input type="text" name="setting" value="${fn:escapeXml(draft.setting)}" />
+                </label>
+                <br/>
+                <label><strong>Weather location (city and region):</strong>
+                    <input type="text" name="weatherLocation" value="${fn:escapeXml(draft.weatherLocation)}"
+                           maxlength="100" placeholder="Ex: Portland, Oregon" />
                 </label>
             </section>
 
@@ -128,5 +134,3 @@
 <%@include file="/jsp/footer.jsp" %>
 </body>
 </html>
-
-

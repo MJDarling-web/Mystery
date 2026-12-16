@@ -52,6 +52,7 @@ fabric.properties
 # Ignore database credentials
 src/main/resources/database.properties
 src/main/resources/hibernate.properties
+src/main/resources/mvp.pdf
 
 src/test/persistence/testNotes/testNotes.md
 
