@@ -12,3 +12,4 @@ COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 EXPOSE 8080 10000
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+CMD ["sh", "-c", "CATALINA_OPTS=\"$CATALINA_OPTS -Dhttp.port=${PORT:-8080}\" catalina.sh run"
