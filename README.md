@@ -7,12 +7,145 @@ _Welcome to the Murder Mystery web party game, MysteryCode, an interactive story
 - JSP/Servlet with Hibernate for front end
 - Java for backend application development
 - PostgreSQL through Supabase for storing game details (free unlike AWS)
-- AWS (Elastic Beanstalk/RDS) + Cognito for auth
+- Supabase Auth for admin sign-in
 - Git and GitHub for version control
 - Maven for dependency management and builds
 - JUnit for testing
 - (others?)
 </details>
+
+### Admin authentication (Supabase)
+
+The admin login uses Supabase Auth email/password sign-in. It verifies the returned
+access token with Supabase, then grants the app's servlet session only to user IDs
+in a server-side allowlist. Keep public sign-ups disabled; create admin accounts
+in Supabase and confirm their email addresses before they sign in.
+
+Configure these environment variables for the Tomcat run configuration:
+
+```text
+SUPABASE_URL=https://<project-ref>.supabase.co
+SUPABASE_ANON_KEY=<Supabase publishable key or legacy anon key>
+SUPABASE_ADMIN_USER_IDS=<admin-user-uuid>[,<another-admin-user-uuid>]
+```
+
+Find each user's UUID under **Supabase Dashboard → Authentication → Users**.
+Never use a service-role/secret key in this app. For local development, set the
+environment variables in the IDE's Tomcat run configuration; do not commit them.
+
+This password sign-in flow does not redirect through Supabase, so it does not
+need `http://localhost:3000` or an OAuth callback URL. Supabase's Site URL and
+Redirect URLs matter if you enable email-link/password-reset flows or OAuth later;
+then set them to the actual app URL (including its Tomcat context path), and add
+the production HTTPS URL when deployed. `hibernate.properties` is separate and
+contains the local PostgreSQL connection settings used by Hibernate.
+
+### Live game sessions
+
+Stories are reusable templates. From the host dashboard, start a game to create
+a separate live session and share its generated eight-character game code with
+players. The host can select that game's active scene; players who join with the
+code see the current scene on their dashboard, which refreshes automatically
+while open. Revealed clues are shared within a game, not across games using the
+same story. Hosts can reset a game (clears its revealed clues and active scene,
+keeping the code) or delete it (invalidates the code but preserves the story).
+For an existing database, apply `dba/game_session_migration.sql` if the
+`game_session` table has not been created, then apply
+`dba/game_clue_migration.sql` and `dba/game_player_migration.sql` before
+deploying this update. Previously revealed clues stored on story templates are
+not migrated into games, so games start with no clues revealed after this
+update. The complete setup script `dba/postgres.sql` includes these tables, but
+drops and recreates the schema.
+
+### Player characters and notes
+
+After joining a live game, each player selects a character. That character
+selection identifies the player's profile for that game, and notes are stored
+separately for each game and character. To resume on another device, join with
+the game code and select the same character. Because players do not have
+separate accounts or private access codes, anyone who knows the game code can
+select a character and view or edit that character's notes; use one character
+per player.
+
+The player table is added by `dba/game_player_migration.sql`; see the live game
+setup instructions above.
+
+### Weather-based game introduction
+
+Stories can include an optional weather location (city and region). When a host
+starts a game, the app uses Open-Meteo's free geocoding and current-weather APIs
+to create and save an atmospheric introduction for that specific game. Existing
+stories need a weather location added through Edit to enable the introduction.
+Apply `dba/weather_dialogue_migration.sql` to an existing database before
+deploying. If the location is blank or weather lookup fails, the game still
+starts and the player dashboard explains why a weather introduction is missing.
+The player dashboard attributes current weather data to Open-Meteo.
+
+### Mobile-friendly admin pages
+
+The host dashboard, story creation and review flows, and admin sign-in use a
+shared responsive layout with touch-sized controls and story lists that stack
+into readable cards on narrow screens.
+
+### Hosting and production configuration
+
+The app can be built as a Docker image with `docker build -t mystery .`. The
+image runs the WAR at the root URL on port 8080. Configure these environment
+variables in the hosting provider (do not put credentials in the image):
+
+```text
+MYSTERY_DB_URL=jdbc:postgresql://<host>:<port>/<database>?sslmode=require
+MYSTERY_DB_USERNAME=<database-user>
+MYSTERY_DB_PASSWORD=<database-password>
+SUPABASE_URL=https://<project-ref>.supabase.co
+SUPABASE_ANON_KEY=<publishable-or-legacy-anon-key>
+SUPABASE_ADMIN_USER_IDS=<admin-user-uuid>[,<another-admin-user-uuid>]
+```
+
+Keep the database on a persistent managed PostgreSQL service and apply the SQL
+migrations in `dba/` before the first deployment; Hibernate is configured to
+validate the schema, not create it. The container logs to stdout and rotates
+application logs in Tomcat's `logs/` directory. Choose a hosting provider and
+deploy the image there to make the app publicly available; the Docker image
+does not deploy itself.
+
+For Render, connect this GitHub repository and create a Blueprint from
+`render.yaml`. Enter the prompted database and Supabase values as secrets,
+deploy, then use the generated HTTPS URL to test player joining, clue scans,
+weather lookup, and admin sign-in. The free web service can sleep while idle;
+upgrade its plan if it needs to stay warm. Render provides HTTPS and the
+container entrypoint binds Tomcat to Render's assigned `PORT`.
+
+To run the image locally, provide the same environment variables and map
+container port 8080 to a local port, for example:
+
+```sh
+docker run --rm -p 8080:8080 --env-file .env mystery
+```
+
+Keep `.env` out of source control.
+
+### Error logging
+
+Unexpected servlet failures are logged with a per-request ID, method, and path.
+The response includes the same `X-Request-ID` and shows a generic error page
+instead of exception details. Log4j2 writes to container stdout and a rolling
+file; use the hosting provider's log viewer for deployed instances.
+
+### Story idea prompt helper
+
+The first story-creation step includes a prompt helper that turns a host's
+genre, setting, tone, and twist ideas into a structured prompt for an AI writing
+tool. It does not call an AI provider or send story ideas outside the app; the
+host copies the prompt into their preferred AI tool and can then use its output
+to fill in the story form.
+
+### QR clue sharing
+
+The host dashboard can show locally generated QR codes for each clue in a live
+game. Scanning a code opens a confirmation page, and confirming reveals that
+clue to everyone in the game. QR images are generated by the app and do not
+send clue or game information to an external QR service.
 
 ### Problem Statement: 
 Have you ever hosted a murder mystery party before? They are quite fun, but managing to keep everyone on track with the story and having all the information easy to view for every player while also hosting and playing a character, albiet a dead one usually, is a lot of moving parts. Players will often forget character details of other players, miss out on new clues discovered, and forget to make their final guess at the end of the game. 

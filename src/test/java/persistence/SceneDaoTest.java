@@ -10,7 +10,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class SceneDaoTest {
+class dsSceneDaoTest {
 
     private GenericDao<Scene> sceneDao;
     private GenericDao<Story> storyDao;

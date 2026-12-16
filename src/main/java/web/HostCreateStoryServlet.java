@@ -25,6 +25,7 @@ public class HostCreateStoryServlet extends HttpServlet {
         draft.setTitle(t(req.getParameter("title")));
         draft.setDescription(t(req.getParameter("description")));
         draft.setSetting(t(req.getParameter("setting")));
+        draft.setWeatherLocation(t(req.getParameter("weatherLocation")));
         resp.sendRedirect(req.getContextPath()+"/Host/hostCreateScenes");
     }
 

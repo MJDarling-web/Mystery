@@ -1,8 +1,9 @@
 package web;
 
-import entity.Character; // adjust package if needed
+import entity.Character;
+import entity.GamePlayer;
 import org.hibernate.Session;
-import org.hibernate.Transaction;
+import persistence.GamePlayerDao;
 import persistence.SessionFactoryProvider;
 
 import javax.servlet.ServletException;
@@ -12,39 +13,54 @@ import java.io.IOException;
 
 @WebServlet(urlPatterns = {"/Players/characters"})
 public class GenericCharacterDetailsServlet extends HttpServlet {
+    static final String CHARACTER_DETAILS_JSP = "/jsp/Players/GenericCharacterDetailsServlet.jsp";
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
         Integer storyId = (Integer) req.getSession().getAttribute("currentStoryId");
+        Integer gameId = (Integer) req.getSession().getAttribute("currentGameId");
+        Integer playerId = (Integer) req.getSession().getAttribute("currentGamePlayerId");
         if (storyId == null) {
-            resp.sendRedirect(req.getContextPath() + "/story-lookup");
+            resp.sendRedirect(req.getContextPath() + "/Players/storyLookup");
             return;
         }
 
         String idParam = req.getParameter("id");
-        if (idParam == null) {
-            req.setAttribute("error", "Character id is required.");
-            req.getRequestDispatcher("/jsp/Players/GenericCharacterDetails.jsp").forward(req, resp);
+        int characterId;
+        try {
+            characterId = Integer.parseInt(idParam);
+        } catch (NumberFormatException e) {
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
 
-        Integer charId = Integer.valueOf(idParam);
-
-        Session session = SessionFactoryProvider.getSessionFactory().openSession();
-        Transaction tx = session.beginTransaction();
-        try {
-            Character ch = session.get(Character.class, charId);
-            // (Optional) verify ch.getStory().getId().equals(storyId)
-            req.setAttribute("character", ch);
-            tx.commit();
-        } catch (Exception e) {
-            tx.rollback();
-            throw new ServletException(e);
-        } finally {
-            session.close();
+        try (Session session = SessionFactoryProvider.getSessionFactory().openSession()) {
+            Character character = session.createQuery(
+                            "select c from Character c join fetch c.story "
+                                    + "where c.id = :characterId and c.story.id = :storyId",
+                            Character.class)
+                    .setParameter("characterId", characterId)
+                    .setParameter("storyId", storyId)
+                    .uniqueResult();
+            if (character == null) {
+                resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+            req.setAttribute("character", character);
         }
 
-        req.getRequestDispatcher("/jsp/Players/GenericCharacterDetails.jsp").forward(req, resp);
+        if (gameId != null && playerId != null) {
+            GamePlayer player = new GamePlayerDao().findById(gameId, playerId);
+            if (player != null && player.getCharacter().getId() == characterId) {
+                req.setAttribute("playerNotes", player.getNotes());
+                req.setAttribute("isSelectedCharacter", true);
+                req.setAttribute("notesSaved", req.getSession().getAttribute("playerNotesSaved"));
+                req.getSession().removeAttribute("playerNotesSaved");
+            }
+        }
+
+        req.getRequestDispatcher(CHARACTER_DETAILS_JSP).forward(req, resp);
     }
 }

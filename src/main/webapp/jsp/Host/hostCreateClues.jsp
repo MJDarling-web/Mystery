@@ -3,6 +3,7 @@
 <html>
 <head>
     <title>Create Clues: Part 3/4</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <link rel="stylesheet" href="<c:url value='/style/main.css'/>" />
 </head>
 <body class="host">
@@ -33,14 +34,14 @@
                 <p>No clues added yet.</p>
             </c:when>
             <c:otherwise>
-                <table class="table">
+                <div class="admin-table-wrap"><table class="table">
                     <thead><tr><th>#</th><th>Title</th><th>Image</th><th>Description</th><th></th></tr></thead>
                     <tbody>
                     <c:forEach var="c" items="${draft.clues}" varStatus="st">
                         <tr>
-                            <td>${st.index + 1}</td>
-                            <td>${c.title}</td>
-                            <td>
+                            <td data-label="#">${st.index + 1}</td>
+                            <td data-label="Title">${c.title}</td>
+                            <td data-label="Image">
                                 <c:choose>
                                     <c:when test="${not empty c.imageUrl}">
                                         <a href="${c.imageUrl}" target="_blank" rel="noopener">${c.imageUrl}</a>
@@ -48,8 +49,8 @@
                                     <c:otherwise>-</c:otherwise>
                                 </c:choose>
                             </td>
-                            <td>${c.description}</td>
-                            <td>
+                            <td data-label="Description">${c.description}</td>
+                            <td data-label="">
                                 <form method="post" action="<c:url value='/Host/hostCreateClues'/>" style="display:inline;">
                                     <input type="hidden" name="action" value="remove"/>
                                     <input type="hidden" name="index" value="${st.index}"/>
@@ -60,6 +61,7 @@
                     </c:forEach>
                     </tbody>
                 </table>
+                </div>
             </c:otherwise>
         </c:choose>
 

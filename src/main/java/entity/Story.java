@@ -20,6 +20,8 @@ public class Story {
     private String title;
     private String description;
     private String setting;
+    @Column(name = "weather_location")
+    private String weatherLocation;
 
     @ManyToOne
     @JoinColumn(name = "creator_id", nullable = false)
@@ -51,6 +53,8 @@ public class Story {
     public void setDescription(String description) { this.description = description; }
     public String getSetting() { return setting; }
     public void setSetting(String setting) { this.setting = setting; }
+    public String getWeatherLocation() { return weatherLocation; }
+    public void setWeatherLocation(String weatherLocation) { this.weatherLocation = weatherLocation; }
     public User getCreator() { return creator; }
     public void setCreator(User creator) { this.creator = creator; }
     public List<Character> getCharacters() { return characters; }

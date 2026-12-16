@@ -3,7 +3,6 @@
   User: micahdarling
   Date: 9/13/25
   Time: 11:12 AM
-  To change this template use File | Settings | File Templates.
 --%>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ include file="../taglib.jsp" %>
@@ -18,13 +17,16 @@
 <%@include file="/jsp/header.jsp" %>
 
   <main class="main-other">
-    <h2>Submit your game ID to get started</h2>
+    <h2>Enter your game code to get started</h2>
 
     <form  action="<c:url value='/Players/storyLookup'/>" method="post">
-      <label for="storyId">Story ID</label>
-      <input type="number" name="storyId" id="storyId" required/>
+      <label for="gameCode">Game code</label>
+      <input type="text" name="gameCode" id="gameCode" maxlength="8" required autocomplete="off"/>
       <input type="submit" value="Let's Start Playing!"/>
     </form>
+    <c:if test="${not empty error}">
+      <p class="error"><c:out value="${error}"/></p>
+    </c:if>
     
   </main>
 
