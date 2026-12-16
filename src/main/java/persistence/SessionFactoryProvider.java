@@ -17,13 +17,16 @@ public class SessionFactoryProvider {
     private static SessionFactory sessionFactory;
     private static StandardServiceRegistry registry;
 
-    /**
-     * Create session factory.
-     */
     public static void createSessionFactory() {
+        try {
+            Class.forName("org.postgresql.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException("PostgreSQL JDBC driver not found in classpath", e);
+        }
 
         // Create registry
         StandardServiceRegistryBuilder builder = new StandardServiceRegistryBuilder().configure();
+        builder.applySetting("hibernate.connection.driver_class", "org.postgresql.Driver");
         applyDatabaseEnvironment(builder, "hibernate.connection.url", "MYSTERY_DB_URL");
         applyDatabaseEnvironment(builder, "hibernate.connection.username", "MYSTERY_DB_USERNAME");
         applyDatabaseEnvironment(builder, "hibernate.connection.password", "MYSTERY_DB_PASSWORD");
@@ -70,8 +73,9 @@ public class SessionFactoryProvider {
             value = System.getProperty(environmentVariable);
         }
         if (value != null && !value.isBlank()) {
-            builder.applySetting(hibernateProperty, value);
+            builder.applySetting(hibernateProperty, value.trim());
         }
     }
+
 
 }
