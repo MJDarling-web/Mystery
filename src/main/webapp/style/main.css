@@ -378,6 +378,14 @@ body.host {
 .page-main h1 { line-height: 1.2; margin-bottom: 20px; }
 .page-main h2 { margin-top: 28px; }
 .page-main p { line-height: 1.55; }
+.page-main .step-guidance {
+    margin: 0 0 18px;
+    padding: 14px 16px;
+    border-left: 4px solid #7d2633;
+    border-radius: 6px;
+    background: #fff;
+    color: #343b49;
+}
 
 .story-form-card,
 .page-main .panel,

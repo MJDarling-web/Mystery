@@ -11,6 +11,11 @@
 <main class="page-main">
     <div class="container">
         <h1>New Scenes: Part 2/4</h1>
+        <p class="step-guidance" role="note">
+            Add every scene for this story here, one at a time, before moving on.
+            Select <strong>Add Scene</strong> for each scene, then review the list below.
+            Your scenes are saved with the story when you select <strong>Save</strong> on the final review step.
+        </p>
 
         <form class="story-form-card" method="post" action="<c:url value='/Host/hostCreateScenes'/>">
             <input type="hidden" name="action" value="add"/>
