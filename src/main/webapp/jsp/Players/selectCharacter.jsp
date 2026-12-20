@@ -25,13 +25,35 @@
         <c:choose>
             <c:when test="${not empty characters}">
                 <form action="<c:url value='/Players/selectCharacter'/>" method="post" class="player-form">
-                    <label for="characterId">Your character</label>
-                    <select id="characterId" name="characterId" required>
-                        <option value="">Select a character</option>
+                    <fieldset class="character-choice-list">
+                        <legend>Your character</legend>
                         <c:forEach var="character" items="${characters}">
-                            <option value="<c:out value='${character.id}'/>"><c:out value="${character.name}"/> — <c:out value="${character.role}"/></option>
+                            <label class="character-choice" for="character-${character.id}">
+                                <input id="character-${character.id}" type="radio" name="characterId"
+                                       value="<c:out value='${character.id}'/>" required/>
+                                <span class="character-choice-content">
+                                    <c:choose>
+                                        <c:when test="${not empty character.pictureUrl}">
+                                            <img class="character-choice-image"
+                                                 src="<c:out value='${character.pictureUrl}'/>"
+                                                 alt="Portrait of <c:out value='${character.name}'/>"
+                                                 onerror="this.hidden=true; this.nextElementSibling.hidden=false"/>
+                                            <span class="character-choice-placeholder" hidden>No photo</span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="character-choice-placeholder">No photo</span>
+                                        </c:otherwise>
+                                    </c:choose>
+                                    <span class="character-choice-info">
+                                        <strong><c:out value="${character.name}"/></strong>
+                                        <c:if test="${not empty character.role}">
+                                            <span><c:out value="${character.role}"/></span>
+                                        </c:if>
+                                    </span>
+                                </span>
+                            </label>
                         </c:forEach>
-                    </select>
+                    </fieldset>
                     <button class="btn btn-success" type="submit">Continue to game</button>
                 </form>
             </c:when>

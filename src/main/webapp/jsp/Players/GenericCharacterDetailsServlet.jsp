@@ -19,6 +19,17 @@
 <main class="main-other">
 <c:if test="${not empty character}">
   <h1><c:out value="${character.name}"/></h1>
+  <c:choose>
+    <c:when test="${not empty character.pictureUrl}">
+      <img class="character-profile-image" src="<c:out value='${character.pictureUrl}'/>"
+           alt="Portrait of <c:out value='${character.name}'/>"
+           onerror="this.hidden=true; this.nextElementSibling.hidden=false"/>
+      <p class="character-image-unavailable" hidden>Portrait unavailable.</p>
+    </c:when>
+    <c:otherwise>
+      <p class="character-image-unavailable">No portrait has been added for this character.</p>
+    </c:otherwise>
+  </c:choose>
   <c:if test="${not empty character.role}"><p>Role: <c:out value="${character.role}"/></p></c:if>
   <c:if test="${not empty character.bio}"><p>Bio: <c:out value="${character.bio}"/></p></c:if>
 <c:if test="${isSelectedCharacter}">

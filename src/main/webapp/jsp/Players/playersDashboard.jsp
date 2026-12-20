@@ -119,7 +119,17 @@
                                 <p><strong>NAME: </strong> <a href="<c:url value='/Players/characters'><c:param name='id' value='${ch.id}'/></c:url>"><c:out value="${ch.name}"/></a></p>
                                 <!--Profile Picture-->
                                 <div class="char-avatar">
-                                    <img src="<c:out value='${ch.pictureUrl}'/>" alt="${fn:substring(ch.name, 0, 1)}'s profile picture">
+                                    <c:choose>
+                                        <c:when test="${not empty ch.pictureUrl}">
+                                            <img src="<c:out value='${ch.pictureUrl}'/>"
+                                                 alt="Portrait of <c:out value='${ch.name}'/>"
+                                                 onerror="this.hidden=true; this.nextElementSibling.hidden=false">
+                                            <span class="character-choice-placeholder" hidden>No photo</span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="character-choice-placeholder">No photo</span>
+                                        </c:otherwise>
+                                    </c:choose>
                                 </div>
                                 <p><strong>Bio: </strong> <c:out value="${ch.bio}"/></p>
                                 <p><strong>Role: </strong> <c:out value="${ch.role}"/></p>
