@@ -85,6 +85,19 @@
                     <c:forEach var="clue" items="${foundClues}" varStatus="cstat">
                         <li class="card">
                             <h3 class="card-title"> CLUE ${cstat.index + 1}: <c:out value="${clue.title}"/></h3>
+                            <c:choose>
+                                <c:when test="${not empty clue.imageUrl}">
+                                    <img class="player-clue-image"
+                                         src="<c:out value='${clue.imageUrl}'/>"
+                                         alt="Image for clue: <c:out value='${clue.title}'/>"
+                                         loading="lazy"
+                                         onerror="this.hidden=true; this.nextElementSibling.hidden=false"/>
+                                    <p class="muted clue-image-unavailable" hidden>Clue image unavailable.</p>
+                                </c:when>
+                                <c:otherwise>
+                                    <p class="muted">No image added for this clue.</p>
+                                </c:otherwise>
+                            </c:choose>
                             <p class="muted"><strong>Location:</strong> <c:out value="${clue.locationFound}"/></p>
                             <p class="muted"><strong>Description:</strong> <c:out value="${clue.description}"/></p>
                         </li>
@@ -186,6 +199,23 @@
             clues.forEach(function (clue, index) {
                 const card = textElement("li", "", "card");
                 card.appendChild(textElement("h3", "CLUE " + (index + 1) + ": " + clue.title, "card-title"));
+                if (clue.imageUrl) {
+                    const image = document.createElement("img");
+                    image.className = "player-clue-image";
+                    image.src = clue.imageUrl;
+                    image.alt = "Image for clue: " + clue.title;
+                    image.loading = "lazy";
+                    image.addEventListener("error", function () {
+                        image.hidden = true;
+                        image.nextElementSibling.hidden = false;
+                    }, {once: true});
+                    const unavailable = textElement("p", "Clue image unavailable.", "muted clue-image-unavailable");
+                    unavailable.hidden = true;
+                    card.appendChild(image);
+                    card.appendChild(unavailable);
+                } else {
+                    card.appendChild(textElement("p", "No image added for this clue.", "muted"));
+                }
                 card.appendChild(textElement("p", "Location: " + (clue.locationFound || ""), "muted"));
                 card.appendChild(textElement("p", "Description: " + (clue.description || ""), "muted"));
                 list.appendChild(card);

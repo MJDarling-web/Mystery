@@ -64,6 +64,11 @@ public class PlayersCurrentGameStateServlet extends HttpServlet {
                         clue.getLocationFound() == null ? "" : clue.getLocationFound());
                 clueJson.addProperty("description",
                         clue.getDescription() == null ? "" : clue.getDescription());
+                if (clue.getImageUrl() == null) {
+                    clueJson.add("imageUrl", null);
+                } else {
+                    clueJson.addProperty("imageUrl", clue.getImageUrl());
+                }
                 foundClues.add(clueJson);
             }
             result.add("foundClues", foundClues);

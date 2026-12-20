@@ -1063,6 +1063,15 @@ body.admin-auth { padding-top: 0; background: #f5f6f8; }
     border-radius: 10px;
     object-fit: cover;
 }
+.player-clue-image {
+    display: block;
+    width: min(100%, 420px);
+    max-height: 320px;
+    margin: 12px 0;
+    border-radius: 10px;
+    object-fit: contain;
+}
+.clue-image-unavailable[hidden] { display: none; }
 
 .avatar {
     width: 70px;
