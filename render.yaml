@@ -18,5 +18,7 @@ services:
         sync: false
       - key: SUPABASE_ANON_KEY
         sync: false
+      - key: SUPABASE_STORAGE_SECRET_KEY
+        sync: false
       - key: SUPABASE_ADMIN_USER_IDS
         sync: false

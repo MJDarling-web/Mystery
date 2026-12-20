@@ -22,7 +22,12 @@
         <h1>Finished Story – review the story and make any edits you need.</h1>
 
         <!-- BEGIN FORM -->
-        <form method="post" action="<c:url value='/Host/hostEditFinishedStory'/>">
+        <form method="post" enctype="multipart/form-data"
+              action="<c:url value='/Host/hostEditFinishedStory'/>">
+            <input type="hidden" name="csrfToken" value="<c:out value='${sessionScope.csrfToken}'/>"/>
+            <c:if test="${not empty uploadError}">
+                <p class="error" role="alert"><c:out value="${uploadError}"/></p>
+            </c:if>
 
             <!-- Story -->
             <section class="panel">
@@ -65,6 +70,18 @@
                         <br/>
                         <label>Image URL:
                             <input type="url" name="characterImageUrl" value="${fn:escapeXml(ch.imageUrl)}" />
+                        </label>
+                        <c:if test="${not empty ch.imageUrl}">
+                            <img class="draft-image-preview" src="<c:out value='${ch.imageUrl}'/>"
+                                 alt="Profile photo for <c:out value='${ch.name}'/>"/>
+                        </c:if>
+                        <label>Choose a replacement photo:
+                            <input type="file" name="characterImageFile_${st.index}"
+                                   accept="image/jpeg,image/png,image/gif,image/webp"/>
+                        </label>
+                        <label>Take a replacement photo:
+                            <input type="file" name="characterCameraFile_${st.index}"
+                                   accept="image/jpeg,image/png,image/gif,image/webp" capture="environment"/>
                         </label>
                         <br/>
                         <!-- For checkboxes we submit index values for the ones checked -->
@@ -117,10 +134,23 @@
                         <label>Image URL:
                             <input type="url" name="clueImageUrl" value="${fn:escapeXml(c.imageUrl)}" />
                         </label>
+                        <c:if test="${not empty c.imageUrl}">
+                            <img class="draft-image-preview" src="<c:out value='${c.imageUrl}'/>"
+                                 alt="Image for clue: <c:out value='${c.title}'/>"/>
+                        </c:if>
+                        <label>Choose a replacement image:
+                            <input type="file" name="clueImageFile_${st.index}"
+                                   accept="image/jpeg,image/png,image/gif,image/webp"/>
+                        </label>
+                        <label>Take a replacement photo:
+                            <input type="file" name="clueCameraFile_${st.index}"
+                                   accept="image/jpeg,image/png,image/gif,image/webp" capture="environment"/>
+                        </label>
                     </div>
                 </c:forEach>
             </section>
 
+            <p class="image-upload-help">Uploaded images must be JPEG, PNG, GIF, or WebP and 5 MB or smaller. Select either a URL or one replacement image for each item.</p>
             <nav class="wizard-nav">
                 <a class="btn" href="<c:url value='/Host/hostCreateCharacters'/>">← Back</a>
                 <button class="btn primary" type="submit">Save</button>

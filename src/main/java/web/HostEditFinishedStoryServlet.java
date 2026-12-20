@@ -22,6 +22,7 @@ import service.HibernateDraftSaver;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
+import javax.servlet.annotation.MultipartConfig;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -29,6 +30,7 @@ import javax.servlet.http.HttpSession;
 import java.io.IOException;
 
 @WebServlet("/Host/hostEditFinishedStory")
+@MultipartConfig(maxFileSize = 5 * 1024 * 1024, maxRequestSize = 25 * 1024 * 1024)
 public class HostEditFinishedStoryServlet extends HttpServlet {
 
     private DraftSaver draftSaver;
@@ -56,10 +58,28 @@ public class HostEditFinishedStoryServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
+        if (!CsrfTokenValidator.isValid(req)) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
         HttpSession session = req.getSession();
 
         // Build a fresh draft from the posted form fields (so edits on this page are used)
-        StoryDraft draft = buildDraftFromRequest(req);
+        StoryDraft draft;
+        try {
+            draft = buildDraftFromRequest(req);
+        } catch (IllegalArgumentException e) {
+            req.setAttribute("uploadError", e.getMessage());
+            req.setAttribute("draft", (StoryDraft) session.getAttribute("draft"));
+            req.getRequestDispatcher("/jsp/Host/hostEditFinishedStory.jsp").forward(req, resp);
+            return;
+        } catch (IOException | IllegalStateException e) {
+            getServletContext().log("Story image upload failed", e);
+            req.setAttribute("uploadError", "An image could not be uploaded. Check the storage configuration and try again.");
+            req.setAttribute("draft", (StoryDraft) session.getAttribute("draft"));
+            req.getRequestDispatcher("/jsp/Host/hostEditFinishedStory.jsp").forward(req, resp);
+            return;
+        }
         if (draft == null) {
             resp.sendRedirect(req.getContextPath() + "/Host/hostCreateNewStory");
             return;
@@ -86,7 +106,7 @@ public class HostEditFinishedStoryServlet extends HttpServlet {
     }
 
     /** Rebuilds a StoryDraft from the posted form fields on hostEditFinishedStory.jsp */
-    private StoryDraft buildDraftFromRequest(HttpServletRequest req) {
+    private StoryDraft buildDraftFromRequest(HttpServletRequest req) throws IOException, ServletException {
         StoryDraft draft = new StoryDraft();
         draft.setTitle(req.getParameter("title"));
         draft.setDescription(req.getParameter("description"));
@@ -97,8 +117,6 @@ public class HostEditFinishedStoryServlet extends HttpServlet {
         String[] names = req.getParameterValues("characterName");
         String[] bios  = req.getParameterValues("characterBio");
         String[] roles = req.getParameterValues("characterRole");
-        String[] imgs  = req.getParameterValues("characterImageUrl");
-
         java.util.Set<Integer> guiltyIdx = new java.util.HashSet<>();
         String[] guiltyParams = req.getParameterValues("characterGuilty"); // indices for checked boxes
         if (guiltyParams != null) {
@@ -113,7 +131,12 @@ public class HostEditFinishedStoryServlet extends HttpServlet {
                 cd.setName(names[i]);
                 cd.setBio(bios != null && i < bios.length ? bios[i] : null);
                 cd.setRole(roles != null && i < roles.length ? roles[i] : null);
-                cd.setImageUrl(imgs != null && i < imgs.length ? imgs[i] : null);
+                cd.setImageUrl(ImageUploadSupport.resolveImageUrl(
+                        req,
+                        "characterImageUrl",
+                        "characterImageFile_" + i,
+                        "characterCameraFile_" + i,
+                        i));
                 cd.setGuilty(guiltyIdx.contains(i));
                 cd.setMurdered(false); // keep false unless you add this to entity
                 draft.addCharacter(cd);
@@ -141,13 +164,17 @@ public class HostEditFinishedStoryServlet extends HttpServlet {
         // --- Clues ---
         String[] cTitle = req.getParameterValues("clueTitle");
         String[] cDesc  = req.getParameterValues("clueDescription");
-        String[] cImg   = req.getParameterValues("clueImageUrl");
         if (cTitle != null) {
             for (int i = 0; i < cTitle.length; i++) {
                 ClueDraft cd = new ClueDraft();
                 cd.setTitle(cTitle[i]);
                 cd.setDescription(cDesc != null && i < cDesc.length ? cDesc[i] : null);
-                cd.setImageUrl(cImg != null && i < cImg.length ? cImg[i] : null);
+                cd.setImageUrl(ImageUploadSupport.resolveImageUrl(
+                        req,
+                        "clueImageUrl",
+                        "clueImageFile_" + i,
+                        "clueCameraFile_" + i,
+                        i));
                 draft.addClue(cd);
             }
         }

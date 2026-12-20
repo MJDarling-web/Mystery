@@ -30,8 +30,23 @@ SUPABASE_ADMIN_USER_IDS=<admin-user-uuid>[,<another-admin-user-uuid>]
 ```
 
 Find each user's UUID under **Supabase Dashboard → Authentication → Users**.
-Never use a service-role/secret key in this app. For local development, set the
-environment variables in the IDE's Tomcat run configuration; do not commit them.
+Never put a service-role/secret key in browser code or commit it. The optional
+`SUPABASE_STORAGE_SECRET_KEY` is used only by the server to upload story images;
+configure it as a secret in the hosting provider or local Tomcat environment.
+For local development, set environment variables in the IDE's Tomcat run
+configuration; do not commit them.
+
+### Character and clue images
+
+Character portraits and clue images can be selected from a device or captured
+with its camera. The app uploads JPEG, PNG, GIF, or WebP images up to 5 MB to
+Supabase Storage, then saves the public image URL in the existing character or
+clue record. Images are player-facing, so create a **public** Supabase Storage
+bucket named `story-images`. Add the project's server-side `service_role` key
+(not its anon/publishable key) as `SUPABASE_STORAGE_SECRET_KEY` in Render (and
+in the local Tomcat environment when developing). This key must remain
+server-side and must never be exposed to browser code or committed. Existing
+image URL fields remain available as an alternative to uploading.
 
 This password sign-in flow does not redirect through Supabase, so it does not
 need `http://localhost:3000` or an OAuth callback URL. Supabase's Site URL and
@@ -99,6 +114,7 @@ MYSTERY_DB_USERNAME=<database-user>
 MYSTERY_DB_PASSWORD=<database-password>
 SUPABASE_URL=https://<project-ref>.supabase.co
 SUPABASE_ANON_KEY=<publishable-or-legacy-anon-key>
+SUPABASE_STORAGE_SECRET_KEY=<server-side-storage-secret>
 SUPABASE_ADMIN_USER_IDS=<admin-user-uuid>[,<another-admin-user-uuid>]
 ```
 

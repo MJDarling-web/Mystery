@@ -20,9 +20,10 @@
 <main class="page-main">
     <div class="container">
         <h1>New Story: Part 1/4</h1>
-        <section class="story-form-card" aria-labelledby="story-prompt-heading">
-            <h2 id="story-prompt-heading">Story idea prompt helper</h2>
-            <p>Shape a prompt with your ideas, then paste it into your preferred AI tool. This helper does not send your ideas to an AI service.</p>
+        <details class="story-prompt-toggle">
+            <summary>Story idea prompt helper</summary>
+            <section class="story-form-card" aria-label="Story idea prompt helper">
+            <p>Shape a prompt with your ideas, copy it, and bring it to your preferred AI tool to build on. This helper does not send your ideas to an AI service.</p>
             <form id="story-prompt-form">
                 <input type="hidden" name="csrfToken" value="<c:out value='${sessionScope.csrfToken}'/>" />
                 <label for="prompt-genre">Genre</label>
@@ -44,7 +45,8 @@
                 <textarea id="story-prompt-output" rows="12" readonly></textarea>
                 <button class="btn" id="copy-story-prompt" type="button" disabled>Copy prompt</button>
             </form>
-        </section>
+            </section>
+        </details>
 
         <!-- Update forwarding to part 2 scene creation and save info in session -->
         <form class="story-form-card" method="post" action="<c:url value='/Host/hostCreateNewStory'/>">
