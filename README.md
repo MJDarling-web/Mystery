@@ -5,13 +5,13 @@ _Welcome to the Murder Mystery web party game, MysteryCode, an interactive story
   <summary><b>Technology used</b></summary>
 
 - JSP/Servlet with Hibernate for front end
-- Java for backend application development
+- Java 11 for backend application development
 - PostgreSQL through Supabase for storing game details (free unlike AWS)
 - Supabase Auth for admin sign-in
 - Git and GitHub for version control
-- Maven for dependency management and builds
+- Maven and for dependency management and builds
 - JUnit for testing
-- (others?)
+- Open-Meteo
 </details>
 
 ### Admin authentication (Supabase)
